@@ -23,7 +23,7 @@ compressed, human-readable index pointing back to it. It's a point in time and c
 Every architectural decision, every module, every annotation convention used
 in veri-kalem's own source must be annotatable by veri-kalem itself. When the
 tool is mature enough to run against its own codebase, it must be able to
-generate a draft of the Dr. phil. chapter that describes it. This property is
+generate a draft of the Dr. phil. dissertation that describes it. This property is
 called **self-hosting documentation** — analogous to a self-hosting compiler. It can also be called **dog-feeding** in jargon. 
 
 **Academic anchors** (these go into refs.bib immediately):
