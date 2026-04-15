@@ -1,11 +1,5 @@
 # veri-kalem — Bootstrap Prompt for Claude Code
 
-> Paste this entire file as your first message to Claude Code in the veri-kalem repo.
-> Claude Code will scaffold the repository. The scaffold itself is the first
-> demonstration of the method it implements.
-
----
-
 ## Context you must internalize before writing a single file
 
 **veri-kalem** ("data pen / data quill" in Turkish) is a research software tool
@@ -19,6 +13,7 @@ industry).
 > publication in machine-readable form. Paper generation is not transformation —
 > it is projection: casting the existing artifact into the format a particular
 > venue requires.
+> This is just like 2D plans from the 3D Model in the AEC/construction industry.
 
 This is called **result-first publishing** (Ergebnis vor Veröffentlichung):
 the system being built is the primary scholarly contribution; the paper is a
