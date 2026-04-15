@@ -1,0 +1,50 @@
+---
+title: "Annotation Conventions for Result-First Publishing"
+subtitle: "An ECPPM-format projection of the veri-kalem corpus"
+author:
+  - name: "veri-kalem (auto-generated)"
+format:
+  pdf:
+    documentclass: article
+    keep-tex: true
+bibliography: ../research/refs.bib
+params:
+  corpus-path: /tmp/corpus.yaml
+  template: ecppm
+---
+
+<!--
+This file is a TEMPLATE. It contains placeholders that veri-kalem
+fills at render time. Do not write narrative content here; write it
+as @-annotations in the source code, then re-run extract + render.
+-->
+
+# Introduction
+
+<!-- @problem annotations are projected here -->
+{{< include _generated/problems.md >}}
+
+# Method
+
+<!-- @research annotations are projected here -->
+{{< include _generated/research.md >}}
+
+# Contribution
+
+<!-- @contribution annotations are projected here -->
+{{< include _generated/contributions.md >}}
+
+# Tradeoffs and Limitations
+
+{{< include _generated/tradeoffs.md >}}
+{{< include _generated/limitations.md >}}
+
+# Discussion
+
+<!--
+The Discussion section is the only section a human author must write
+by hand. veri-kalem deliberately does not synthesise narrative
+transitions; see ADR-004.
+-->
+
+# References
