@@ -17,7 +17,7 @@ industry).
 
 This is called **result-first publishing** (Ergebnis vor Veröffentlichung):
 the system being built is the primary scholarly contribution; the paper is a
-compressed, human-readable index pointing back to it.
+compressed, human-readable index pointing back to it. It's a point in time and can't develop further, unlike the underlying product. 
 
 **This repo must demonstrate its own thesis by being its own first example.**
 Every architectural decision, every module, every annotation convention used
