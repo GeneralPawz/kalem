@@ -1,0 +1,58 @@
+---
+title: "The Annotated Codebase as Scientific Artefact"
+subtitle: "Chapter X of the Dr. phil. dissertation"
+author:
+  - name: "veri-kalem (auto-generated, dissertation-bauhaus template)"
+format:
+  pdf:
+    documentclass: scrbook
+bibliography: ../research/refs.bib
+params:
+  corpus-path: /tmp/corpus.yaml
+  template: dissertation-bauhaus
+---
+
+<!--
+Dissertation chapter template. The dissertation target accepts every
+annotation kind. Discussion and Conclusion are human-authored; every
+other section is projected from the corpus.
+-->
+
+# Introduction
+
+{{< include _generated/problems.md >}}
+
+# Background and Related Work
+
+{{< include _generated/research.md >}}
+
+# Method
+
+{{< include _generated/invariants.md >}}
+
+# Implementation
+
+{{< include _generated/contributions.md >}}
+
+# Evaluation
+
+{{< include _generated/benchmarks.md >}}
+{{< include _generated/limitations.md >}}
+
+# Tradeoffs
+
+{{< include _generated/tradeoffs.md >}}
+
+# Reflection
+
+{{< include _generated/epistemic.md >}}
+
+# Discussion
+
+<!-- human-authored -->
+
+# Conclusion
+
+<!-- human-authored -->
+
+# References

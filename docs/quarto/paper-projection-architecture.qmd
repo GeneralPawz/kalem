@@ -1,0 +1,37 @@
+---
+title: "veri-kalem: a projection engine for annotated codebases"
+author:
+  - name: "veri-kalem (auto-generated, JOSS template)"
+format:
+  jats: default
+  pdf:
+    documentclass: article
+bibliography: ../research/refs.bib
+params:
+  corpus-path: /tmp/corpus.yaml
+  template: joss
+---
+
+<!--
+JOSS expects: Summary, Statement of Need, Functionality,
+Acknowledgements. veri-kalem fills the first three from extracted
+annotations; Acknowledgements is human-authored.
+-->
+
+# Summary
+
+{{< include _generated/research.md >}}
+
+# Statement of need
+
+{{< include _generated/problems.md >}}
+
+# Functionality
+
+{{< include _generated/contributions.md >}}
+
+# Acknowledgements
+
+<!-- human-authored -->
+
+# References
