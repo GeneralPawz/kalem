@@ -1,23 +1,26 @@
 //! Concrete implementations of the three CLI verbs.
 //!
 //! @problem Without a single orchestration point, every CLI command
-//! would re-implement the wiring of parsers and writers. That
-//! duplication is the most common source of drift between `extract`
-//! and `lint` behaviour.
+//! would re-implement the wiring of parsers, config, and writers.
+//! That duplication is the most common source of drift between
+//! `extract` and `lint` behaviour.
 //!
 //! @contribution `runner`: one async function per verb, sharing the
-//! `Corpus` type and the same parser modules.
+//! `Corpus` type, the same parser modules, and the same
+//! `veri-kalem.toml` resolution (ADR-007).
 //!
 //! @invariant `run_extract` is idempotent: invoking it twice on an
-//! unchanged source tree produces byte-identical YAML output. This
-//! property is what makes the GitHub Action's release step
-//! reproducible.
+//! unchanged source tree with the same config produces byte-identical
+//! YAML output. This property is what makes the GitHub Action's
+//! release step reproducible.
 
+use std::collections::BTreeMap;
 use std::path::PathBuf;
 
 use anyhow::{bail, Context, Result};
 
-use crate::extraction::{adr_parser, commit_parser, rust_parser, yaml_parser};
+use crate::config::{self as cfg, Config, LintMode};
+use crate::extraction::{self, adr_parser, commit_parser, yaml_parser};
 use crate::model::annotation::AnnotationKind;
 use crate::model::corpus::Corpus;
 use crate::projection::target_by_name;
@@ -33,10 +36,18 @@ pub struct ExtractInputs {
 
 pub async fn run_extract(inputs: ExtractInputs) -> Result<()> {
     let mut corpus = Corpus::new();
+    let seed = inputs
+        .commits
+        .clone()
+        .or_else(|| inputs.source.clone())
+        .unwrap_or_else(|| PathBuf::from("."));
+    let project_root =
+        cfg::find_project_root(&seed.canonicalize().unwrap_or_else(|_| seed.clone()));
+    let config = Config::load(&project_root).unwrap_or_default();
 
     if let Some(src) = inputs.source.as_ref() {
-        let anns = rust_parser::parse_tree(src)
-            .with_context(|| format!("rust parser failed on {}", src.display()))?;
+        let anns = extraction::parse_source_tree(src, &config, &project_root)
+            .with_context(|| format!("source parser failed on {}", src.display()))?;
         corpus.annotations.extend(anns);
     }
     if let Some(adrs) = inputs.adrs.as_ref() {
@@ -76,34 +87,73 @@ pub async fn run_extract(inputs: ExtractInputs) -> Result<()> {
     Ok(())
 }
 
-pub async fn run_lint(strict: bool, source: PathBuf, adrs: Option<PathBuf>) -> Result<()> {
-    let mut anns = rust_parser::parse_tree(&source)?;
-    if let Some(a) = adrs.as_ref() {
-        anns.extend(adr_parser::parse_tree(a)?);
+pub async fn run_lint(strict_cli: bool, source: PathBuf, adrs: Option<PathBuf>) -> Result<()> {
+    let project_root =
+        cfg::find_project_root(&source.canonicalize().unwrap_or_else(|_| source.clone()));
+    let config = Config::load(&project_root).unwrap_or_default();
+
+    // We need per-file groupings with original paths so that the
+    // config's glob matcher can decide each file's mode.
+    let mut per_file: BTreeMap<PathBuf, Vec<AnnotationKind>> = BTreeMap::new();
+    let mut seen_files: BTreeMap<PathBuf, ()> = BTreeMap::new();
+
+    // Walk the source tree once; record every file seen (even if it
+    // carries zero annotations) so that strict-mode files without any
+    // tags are caught as violations.
+    for entry in walkdir::WalkDir::new(&source)
+        .into_iter()
+        .filter_map(Result::ok)
+    {
+        if !entry.file_type().is_file() {
+            continue;
+        }
+        let path = entry.path();
+        if extraction::language::language_for(path).is_none() {
+            continue;
+        }
+        // Glob rules in veri-kalem.toml are written relative to the
+        // project root (e.g. `src/**/*.rs`), so we resolve the file
+        // path against `project_root` rather than `source`.
+        let canonical = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
+        let rel = extraction::relative_to(&canonical, &project_root);
+        if config.mode_for(&rel) == LintMode::Ignore {
+            continue;
+        }
+        seen_files.insert(rel.clone(), ());
+        let anns = extraction::parse_source_file(path).unwrap_or_default();
+        per_file
+            .entry(rel)
+            .or_default()
+            .extend(anns.into_iter().map(|a| a.kind));
     }
 
-    // Group annotations by file and require at least one @problem and
-    // one of @research|@contribution per public Rust module file.
-    let mut by_file: std::collections::BTreeMap<String, Vec<AnnotationKind>> = Default::default();
-    for a in &anns {
-        by_file
-            .entry(a.source.path.clone())
-            .or_default()
-            .push(a.kind);
+    // ADRs: only counted for lint reporting, not required to be
+    // annotated.
+    let mut adr_count = 0;
+    if let Some(a) = adrs.as_ref() {
+        adr_count = adr_parser::parse_tree(a)?.len();
     }
 
     let mut violations: Vec<String> = Vec::new();
-    for (file, kinds) in &by_file {
-        if !file.ends_with(".rs") {
-            continue;
-        }
+    for path in seen_files.keys() {
+        let mode = config.mode_for(path);
+        let kinds = per_file.get(path).cloned().unwrap_or_default();
+        let has_any = !kinds.is_empty();
         let has_problem = kinds.iter().any(|k| matches!(k, AnnotationKind::Problem));
         let has_claim = kinds
             .iter()
             .any(|k| matches!(k, AnnotationKind::Research | AnnotationKind::Contribution));
-        if !(has_problem && has_claim) {
+
+        let complete = has_problem && has_claim;
+        let violates = match mode {
+            LintMode::Ignore => false,
+            LintMode::Strict => !complete,
+            LintMode::Optin => has_any && !complete,
+        };
+        if violates {
             violations.push(format!(
-                "{file}: missing @problem and one of (@contribution|@research)"
+                "{}: [{mode:?}] missing @problem and one of (@contribution|@research)",
+                path.display()
             ));
         }
     }
@@ -112,11 +162,16 @@ pub async fn run_lint(strict: bool, source: PathBuf, adrs: Option<PathBuf>) -> R
         for v in &violations {
             eprintln!("lint: {v}");
         }
-        if strict {
+        if strict_cli {
             bail!("lint failed: {} violation(s)", violations.len());
         }
     }
-    println!("veri-kalem lint: {} annotations checked", anns.len());
+    let total: usize = per_file.values().map(|v| v.len()).sum();
+    println!(
+        "veri-kalem lint: {total} annotations checked ({} files, {} ADR annotations)",
+        seen_files.len(),
+        adr_count
+    );
     Ok(())
 }
 

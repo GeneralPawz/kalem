@@ -1,0 +1,31 @@
+# veri-kalem project configuration (ADR-007).
+#
+# This file is read by `veri-kalem lint` and `veri-kalem extract` to
+# decide per-file lint mode. It is committed to the repository so that
+# the CI self-host check (ADR-005) stays tied to the same rules every
+# contributor runs locally.
+#
+# For veri-kalem's own repo we keep strict-all semantics for src/: every
+# Rust module must carry @problem + one of (@contribution | @research).
+# ADR-005 is preserved as a per-project configuration, not a hard-coded
+# library constant.
+
+[lint]
+# Files not matched by any path rule below get this mode.
+default = "optin"
+
+[[lint.paths]]
+glob = "src/**/*.rs"
+mode = "strict"
+
+[[lint.paths]]
+glob = "bench/**/*.rs"
+mode = "strict"
+
+[[lint.paths]]
+glob = "target/**"
+mode = "ignore"
+
+[[lint.paths]]
+glob = "**/tests/**"
+mode = "ignore"

@@ -16,12 +16,15 @@ use std::path::PathBuf;
 use std::time::Instant;
 
 use anyhow::Result;
-use veri_kalem::extraction::rust_parser;
+use veri_kalem::config::Config;
+use veri_kalem::extraction;
 
 fn main() -> Result<()> {
     let root = PathBuf::from("src");
+    let project_root = PathBuf::from(".");
+    let cfg = Config::load(&project_root)?;
     let started = Instant::now();
-    let anns = rust_parser::parse_tree(&root)?;
+    let anns = extraction::parse_source_tree(&root, &cfg, &project_root)?;
     let elapsed = started.elapsed();
     println!(
         "extraction_throughput: {} annotations in {:?} ({} per ms)",

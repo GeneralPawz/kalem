@@ -25,6 +25,7 @@
 //! It extracts annotations as written; correctness of claims is the
 //! author's responsibility, supported by `veri-kalem lint`.
 
+pub mod config;
 pub mod extraction;
 pub mod model;
 pub mod pipeline;

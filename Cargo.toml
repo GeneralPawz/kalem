@@ -24,6 +24,8 @@ anyhow = "1"
 walkdir = "2"
 regex = "1"
 tera = "1"            # templating for Quarto output
+toml = "0.8"          # parse veri-kalem.toml (ADR-007)
+globset = "0.4"       # per-path lint mode matching (ADR-007)
 
 [dev-dependencies]
 insta = "1"           # snapshot testing for paper output regression
