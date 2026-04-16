@@ -45,8 +45,14 @@ pub async fn run_extract(inputs: ExtractInputs) -> Result<()> {
         corpus.annotations.extend(anns);
     }
     if let Some(repo) = inputs.commits.as_ref() {
-        let anns = commit_parser::parse_repo(repo).unwrap_or_default();
-        corpus.annotations.extend(anns);
+        let result = commit_parser::parse_repo(repo).unwrap_or_else(|_| {
+            commit_parser::CommitParseResult {
+                annotations: Vec::new(),
+                commits: Vec::new(),
+            }
+        });
+        corpus.annotations.extend(result.annotations);
+        corpus.commits.extend(result.commits);
     }
     if let Some(h) = inputs.hypotheses.as_ref() {
         let (hyps, anns) = yaml_parser::parse_file(h)

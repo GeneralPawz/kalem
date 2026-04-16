@@ -37,12 +37,30 @@ pub struct Reference {
     pub fields: std::collections::BTreeMap<String, String>,
 }
 
+/// A single Git commit with its metadata and any research trailers.
+///
+/// @research Commits are the changelog's raw material. A changelog
+/// generated from structured commit data is a projection — not a
+/// manually maintained file. @cite{nygard2011adr}
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CommitEntry {
+    pub sha: String,
+    pub date: String,
+    pub subject: String,
+    /// Research trailers extracted from the commit body, e.g.
+    /// `Research-Contribution: ...`.
+    #[serde(default)]
+    pub trailers: Vec<String>,
+}
+
 /// The whole research corpus extracted from a project.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Corpus {
     pub annotations: Vec<Annotation>,
     pub hypotheses: Vec<Hypothesis>,
     pub references: Vec<Reference>,
+    #[serde(default)]
+    pub commits: Vec<CommitEntry>,
 }
 
 impl Corpus {
@@ -67,6 +85,7 @@ impl Corpus {
         self.annotations.extend(other.annotations);
         self.hypotheses.extend(other.hypotheses);
         self.references.extend(other.references);
+        self.commits.extend(other.commits);
     }
 }
 

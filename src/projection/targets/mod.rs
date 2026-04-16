@@ -15,6 +15,7 @@
 //! match arm in `projection::target_by_name`. This keeps the corpus
 //! ⇄ target contract reviewable in one pull request.
 
+pub mod changelog;
 pub mod dissertation;
 pub mod ecppm;
 pub mod ieee;

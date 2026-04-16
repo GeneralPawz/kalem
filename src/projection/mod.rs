@@ -47,6 +47,7 @@ pub trait Target {
 pub fn target_by_name(name: &str) -> Option<Box<dyn Target>> {
     use targets::*;
     match name {
+        "changelog" => Some(Box::new(changelog::Changelog)),
         "ecppm" => Some(Box::new(ecppm::Ecppm)),
         "joss" => Some(Box::new(joss::Joss)),
         "ieee" | "ieee-access" => Some(Box::new(ieee::Ieee)),
