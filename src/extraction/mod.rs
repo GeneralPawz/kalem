@@ -89,7 +89,10 @@ where
     F: FnMut(&Path) -> Result<Vec<Annotation>>,
 {
     let mut all = Vec::new();
-    for entry in walkdir::WalkDir::new(root).into_iter().filter_map(Result::ok) {
+    for entry in walkdir::WalkDir::new(root)
+        .into_iter()
+        .filter_map(Result::ok)
+    {
         if entry.file_type().is_file() {
             all.extend(parser(entry.path())?);
         }

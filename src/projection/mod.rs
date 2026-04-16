@@ -51,9 +51,7 @@ pub fn target_by_name(name: &str) -> Option<Box<dyn Target>> {
         "ecppm" => Some(Box::new(ecppm::Ecppm)),
         "joss" => Some(Box::new(joss::Joss)),
         "ieee" | "ieee-access" => Some(Box::new(ieee::Ieee)),
-        "dissertation" | "dissertation-bauhaus" => {
-            Some(Box::new(dissertation::Dissertation))
-        }
+        "dissertation" | "dissertation-bauhaus" => Some(Box::new(dissertation::Dissertation)),
         _ => None,
     }
 }

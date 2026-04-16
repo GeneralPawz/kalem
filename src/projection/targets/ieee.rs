@@ -22,10 +22,7 @@ impl Target for Ieee {
         "ieee-access"
     }
     fn accepts(&self, kind: AnnotationKind) -> bool {
-        !matches!(
-            kind,
-            AnnotationKind::Market | AnnotationKind::Epistemic
-        )
+        !matches!(kind, AnnotationKind::Market | AnnotationKind::Epistemic)
     }
     fn render(&self, corpus: &Corpus) -> Result<String> {
         Ok(render_quarto(corpus, |k| self.accepts(k)))

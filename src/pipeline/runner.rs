@@ -45,12 +45,11 @@ pub async fn run_extract(inputs: ExtractInputs) -> Result<()> {
         corpus.annotations.extend(anns);
     }
     if let Some(repo) = inputs.commits.as_ref() {
-        let result = commit_parser::parse_repo(repo).unwrap_or_else(|_| {
-            commit_parser::CommitParseResult {
+        let result =
+            commit_parser::parse_repo(repo).unwrap_or_else(|_| commit_parser::CommitParseResult {
                 annotations: Vec::new(),
                 commits: Vec::new(),
-            }
-        });
+            });
         corpus.annotations.extend(result.annotations);
         corpus.commits.extend(result.commits);
     }
@@ -85,8 +84,7 @@ pub async fn run_lint(strict: bool, source: PathBuf, adrs: Option<PathBuf>) -> R
 
     // Group annotations by file and require at least one @problem and
     // one of @research|@contribution per public Rust module file.
-    let mut by_file: std::collections::BTreeMap<String, Vec<AnnotationKind>> =
-        Default::default();
+    let mut by_file: std::collections::BTreeMap<String, Vec<AnnotationKind>> = Default::default();
     for a in &anns {
         by_file
             .entry(a.source.path.clone())
@@ -100,12 +98,9 @@ pub async fn run_lint(strict: bool, source: PathBuf, adrs: Option<PathBuf>) -> R
             continue;
         }
         let has_problem = kinds.iter().any(|k| matches!(k, AnnotationKind::Problem));
-        let has_claim = kinds.iter().any(|k| {
-            matches!(
-                k,
-                AnnotationKind::Research | AnnotationKind::Contribution
-            )
-        });
+        let has_claim = kinds
+            .iter()
+            .any(|k| matches!(k, AnnotationKind::Research | AnnotationKind::Contribution));
         if !(has_problem && has_claim) {
             violations.push(format!(
                 "{file}: missing @problem and one of (@contribution|@research)"
@@ -126,15 +121,14 @@ pub async fn run_lint(strict: bool, source: PathBuf, adrs: Option<PathBuf>) -> R
 }
 
 pub async fn run_render(corpus: PathBuf, target: String, output: PathBuf) -> Result<()> {
-    let yaml = std::fs::read_to_string(&corpus)
-        .with_context(|| format!("read {}", corpus.display()))?;
+    let yaml =
+        std::fs::read_to_string(&corpus).with_context(|| format!("read {}", corpus.display()))?;
     let corpus: Corpus = serde_yaml::from_str(&yaml).context("parse corpus yaml")?;
     let Some(t) = target_by_name(&target) else {
         bail!("unknown target: {target}");
     };
     let body = t.render(&corpus)?;
-    std::fs::write(&output, body)
-        .with_context(|| format!("write {}", output.display()))?;
+    std::fs::write(&output, body).with_context(|| format!("write {}", output.display()))?;
     println!("veri-kalem: rendered {} to {}", t.name(), output.display());
     Ok(())
 }

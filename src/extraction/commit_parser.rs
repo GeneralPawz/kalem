@@ -35,10 +35,7 @@ pub struct CommitParseResult {
 pub fn parse_repo(repo_root: &Path) -> Result<CommitParseResult> {
     // %H = full SHA, %aI = author date ISO, %s = subject, %b = body
     let output = Command::new("git")
-        .args([
-            "log",
-            "--pretty=format:%H%n%aI%n%s%n%b%n--END--",
-        ])
+        .args(["log", "--pretty=format:%H%n%aI%n%s%n%b%n--END--"])
         .current_dir(repo_root)
         .output();
     let Ok(output) = output else {

@@ -38,8 +38,7 @@ where
                 a.source.path, a.source.line_start, a.content
             ));
             if !a.citations.is_empty() {
-                let cites: Vec<String> =
-                    a.citations.iter().map(|k| format!("@{k}")).collect();
+                let cites: Vec<String> = a.citations.iter().map(|k| format!("@{k}")).collect();
                 out.push_str(&format!("  [{}]\n", cites.join("; ")));
             }
         }
